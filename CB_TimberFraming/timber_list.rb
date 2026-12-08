@@ -320,12 +320,12 @@ module CB_TF
             worksheet.cells(row,4).value = ct.d    #D
             worksheet.cells(row,5).value = ct.ft  #E
             if metric
-              worksheet.cells(row,6).value = ct.l/100  #F
+              worksheet.cells(row,6).value = ct.l/1000.0  #F  L(m) from mm
             else
               worksheet.cells(row,6).value = ct.l #F
             end
             if metric
-              worksheet.cells(row,7).formula = "=(C#{row} * D#{row} * E#{row})/1000000" #G
+              worksheet.cells(row,7).formula = "=(C#{row} * D#{row} * E#{row})/1000000000" #G  mm3 -> m3
             else
               worksheet.cells(row,7).formula = "=(C#{row} * D#{row} * E#{row})/12" #G
             end
@@ -376,12 +376,12 @@ module CB_TF
           worksheet.cells(row,5).value = ct.ft  #E
           worksheet.cells(row,6).value = ct.l    #F
           if metric
-            worksheet.cells(row,6).value = ct.l/100  #F
+            worksheet.cells(row,6).value = ct.l/1000.0  #F  L(m) from mm
           else
             worksheet.cells(row,6).value = ct.l
           end
           if metric
-            worksheet.cells(row,7).formula = "=(B#{row} * C#{row} * D#{row} * E#{row})/1000000" #G
+            worksheet.cells(row,7).formula = "=(B#{row} * C#{row} * D#{row} * E#{row})/1000000000" #G  mm3 -> m3
           else
             worksheet.cells(row,7).formula = "=(B#{row} * C#{row} * D#{row} * E#{row})/12" #G
           end
@@ -469,8 +469,13 @@ module CB_TF
         worksheet.cells(row,12).value = "Qty"
         worksheet.cells(row,13).value = "W"
         worksheet.cells(row,14).value = "D"
-        worksheet.cells(row,15).value = "L(ft)"
-        worksheet.cells(row,17).value = "BF"
+        if metric
+          worksheet.cells(row,15).value = "L(m)"
+          worksheet.cells(row,17).value = "V(m3)"
+        else
+          worksheet.cells(row,15).value = "L(ft)"
+          worksheet.cells(row,17).value = "BF"
+        end
 
         worksheet.rows(row).font.bold = true
         for col in 2..17
@@ -483,13 +488,13 @@ module CB_TF
           worksheet.cells(row,3).value = ct.w    #C
           worksheet.cells(row,4).value = ct.d    #D
           if metric
-            worksheet.cells(row,5).value = ct.ft/100  #E
+            worksheet.cells(row,5).value = ct.ft/1000.0  #E  L(m) from mm
           else
             worksheet.cells(row,5).value = ct.ft
           end
 
           if metric
-            worksheet.cells(row,7).formula = "=(B#{row} * C#{row} * D#{row} * E#{row})/10000" #G
+            worksheet.cells(row,7).formula = "=(B#{row} * C#{row} * D#{row} * E#{row})/1000000" #G  mm*mm*m -> m3
           else
             worksheet.cells(row,7).formula = "=(B#{row} * C#{row} * D#{row} * E#{row})/12" #G
           end
@@ -499,7 +504,11 @@ module CB_TF
           worksheet.cells(row,13).value = worksheet.cells(row,3).value  #M
           worksheet.cells(row,14).value = worksheet.cells(row,4).value  #N
           worksheet.cells(row,15).value = worksheet.cells(row,5).value  #O
-          worksheet.cells(row,17).formula = "=(L#{row} * M#{row} * N#{row} * O#{row})/12"  #Q
+          if metric
+            worksheet.cells(row,17).formula = "=(L#{row} * M#{row} * N#{row} * O#{row})/1000000"  #Q  m3
+          else
+            worksheet.cells(row,17).formula = "=(L#{row} * M#{row} * N#{row} * O#{row})/12"  #Q
+          end
           row+=1
         end
         unless top == row
@@ -580,13 +589,13 @@ module CB_TF
               worksheet.cells(row,3).value = ct.w    #C
               worksheet.cells(row,4).value = ct.d    #D
               if metric
-                worksheet.cells(row,5).value = ct.ft/100  #E
+                worksheet.cells(row,5).value = ct.ft/1000.0  #E  L(m) from mm
               else
                 worksheet.cells(row,5).value = ct.ft
               end
 
               if metric
-                worksheet.cells(row,7).formula = "=(B#{row} * C#{row} * D#{row} * E#{row})/10000" #G
+                worksheet.cells(row,7).formula = "=(B#{row} * C#{row} * D#{row} * E#{row})/1000000" #G  mm*mm*m -> m3
               else
                 worksheet.cells(row,7).formula = "=(B#{row} * C#{row} * D#{row} * E#{row})/12" #G
               end
@@ -618,7 +627,7 @@ module CB_TF
           end
           ct.count.times do
             if metric
-              tl_file << ct.name  << ",," << ct.w << "," << ct.d << "," << ct.ft << "," << ct.l << "\n"
+              tl_file << ct.name  << ",," << ct.w << "," << ct.d << "," << (ct.ft/1000.0).round(3) << "," << (ct.l/10.0).round(1) << "\n"
             else
               #                        A B      C               D               E                F
               tl_file << ct.name  << ",," << ct.w << "," << ct.d << "," << ct.ft << "," << ct.l << "," << "=(C#{row}*D#{row}*E#{row})/12" << "\n"
@@ -639,7 +648,7 @@ module CB_TF
         row+=1
         ul.each do |ct|
           if metric
-            tl_file << ct.name << "," << ct.count << "," << ct.w << "," << ct.d << "," << ct.ft << "," << ct.l << "\n"
+            tl_file << ct.name << "," << ct.count << "," << ct.w << "," << ct.d << "," << (ct.ft/1000.0).round(3) << "," << (ct.l/10.0).round(1) << "\n"
           else
             tl_file << ct.name << "," << ct.count << "," << ct.w << "," << ct.d << "," << ct.ft << "," << ct.l << "," << "=(B#{row}*C#{row}*D#{row}*E#{row})/12" << "\n"
           end
@@ -657,7 +666,7 @@ module CB_TF
         row+=1
         cl.each do |ct|
           if metric
-            tl_file << ct.count << "," << ct.w << "," << ct.d << "," << ct.ft << "\n"
+            tl_file << ct.count << "," << ct.w << "," << ct.d << "," << (ct.ft/1000.0).round(3) << "\n"
           else
             tl_file << ct.count << "," << ct.w << "," << ct.d << "," << ct.ft << "," << "=(A#{row}*B#{row}*C#{row}*D#{row})/12" << "\n"
           end
@@ -677,7 +686,7 @@ module CB_TF
             tl_file << "\n" << "<Tag: #{layer.name}>\n"
             list.each do |ct|
               if metric
-                tl_file << ct.count << "," << ct.w << "," << ct.d << "," << ct.ft/100 << "," << (ct.w * ct.d * ct.ft * ct.count)/10000 << "\n"
+                tl_file << ct.count << "," << ct.w << "," << ct.d << "," << (ct.ft/1000.0).round(3) << "," << ((ct.w * ct.d * ct.ft * ct.count)/1000000000.0).round(6) << "\n"
               else
                 bf = (ct.count * ct.w * ct.d * ct.ft)/12.0
                 bf = ((bf*10).round)/10.0
@@ -705,7 +714,7 @@ module CB_TF
           end
           ct.count.times do
             if metric
-              tl_file << ct.name  << "\t\t" << ct.w << "\t" << ct.d << "\t" << ct.ft << "\t" << ct.l << "\n"
+              tl_file << ct.name  << "\t\t" << ct.w << "\t" << ct.d << "\t" << (ct.ft/1000.0).round(3) << "\t" << (ct.l/10.0).round(1) << "\n"
             else
               bf = (ct.w * ct.d * ct.ft)/12.0
               total_bf += bf
@@ -730,7 +739,7 @@ module CB_TF
         total_bf = 0.0
         ul.each do |ct|
           if metric
-            tl_file << ct.name << "\t" << ct.count << "\t" << ct.w << "\t" << ct.d << "\t" << ct.ft << "\t" << ct.l << "\n"
+            tl_file << ct.name << "\t" << ct.count << "\t" << ct.w << "\t" << ct.d << "\t" << (ct.ft/1000.0).round(3) << "\t" << (ct.l/10.0).round(1) << "\n"
           else
             bf = (ct.count * ct.w * ct.d * ct.ft)/12.0
             total_bf += bf
@@ -753,7 +762,7 @@ module CB_TF
         total_bf = 0.0
         cl.each do |ct|
           if metric
-            tl_file << ct.count << "\t" << ct.w << "\t" << ct.d << "\t" << ct.ft << "\n"
+            tl_file << ct.count << "\t" << ct.w << "\t" << ct.d << "\t" << (ct.ft/1000.0).round(3) << "\n"
           else
             bf = (ct.count * ct.w * ct.d * ct.ft)/12.0
             total_bf += bf
@@ -777,7 +786,7 @@ module CB_TF
             tl_file << "\n" << "  == Tag #{layer.name} ==\n"
             list.each do |ct|
               if metric
-                tl_file << ct.count << "\t" << ct.w << "\t" << ct.d << "\t" << ct.ft/100 << "\t" << (ct.w * ct.d * ct.ft * ct.count)/10000 << "\n"
+                tl_file << ct.count << "\t" << ct.w << "\t" << ct.d << "\t" << (ct.ft/1000.0).round(3) << "\t" << ((ct.w * ct.d * ct.ft * ct.count)/1000000000.0).round(6) << "\n"
               else
                 bf = (ct.count * ct.w * ct.d * ct.ft)/12.0
                 bf = ((bf*10).round)/10.0
