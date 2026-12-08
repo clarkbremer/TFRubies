@@ -47,13 +47,19 @@ module CB_TF
       puts "Timber list saved as: #{file}"
 
       if UI.messagebox("Timber list saved:\n#{file}\n\nOpen it now?", MB_YESNO) == IDYES
-        UI.openURL('file:///' + file.tr('\\', '/').gsub(' ', '%20'))
+        UI.openURL(file_url(file))
       end
     rescue Exception => e
       puts "Timber list: #{e.class}: #{e.message}\n#{e.backtrace&.first(8)&.join("\n")}"
       UI.messagebox("Error creating timber list:\n#{e.message}")
     ensure
       model.definitions.purge_unused if model
+    end
+
+    # file:/// URL for a Windows (C:\\dir\\f.xlsx) or Mac (/Users/dir/f.xlsx) path.
+    def self.file_url(path)
+      path = path.tr('\\', '/').sub(%r{\A/+}, '')
+      'file:///' + path.gsub('%', '%25').gsub(' ', '%20').gsub('#', '%23')
     end
 
     # Same lists as the CSV / Text formats use.
