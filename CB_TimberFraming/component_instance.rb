@@ -3,14 +3,15 @@
 # take a component instance as their first parameter.  :-(
 
 # load "C:/Users/clark/Google Drive/TF/Sketchup/Rubies/CB_TimberFraming/CB_TimberFraming/component_instance.rb"
+# load "G:/My Drive/TF/Sketchup/Rubies/CB_TimberFraming/CB_TimberFraming/component_instance.rb"
 module CB_TF
   def CB_TF.add_directional_attributes(timber)
-    northmost = -10000
-    southmost = 10000
-    eastmost = -10000
-    westmost = 10000
-    highest = -10000
-    lowest = 10000
+    northmost = -100000
+    southmost = 100000
+    eastmost = -100000
+    westmost = 100000
+    highest = -100000
+    lowest = 100000
     north = nil
     south = nil
     east = nil

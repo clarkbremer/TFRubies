@@ -191,10 +191,10 @@ module CB_TF
   def CB_TF.mark_reference_faces(shop_dwg, layer)
     for i in 0..3
       sd = shop_dwg[i]
-      topmost = -10000
-      bottommost = 10000
-      frontmost = 10000
-      backmost = -10000
+      topmost = -100000
+      bottommost = 100000
+      frontmost = 100000
+      backmost = -100000
       top = nil
       bottom = nil
       front = nil
@@ -577,8 +577,8 @@ module CB_TF
     for i in 0..3
       shop_instance = shop_dwg[i]
       shop_definition = shop_instance.definition
-      backmost = -10000
-      frontmost = 10000
+      backmost = -100000
+      frontmost = 100000
       bf = nil
       ff = nil
       shop_definition.entities.grep(Sketchup::Face) do |face|
