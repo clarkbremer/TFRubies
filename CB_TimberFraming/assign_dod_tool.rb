@@ -49,7 +49,7 @@ def onSetCursor()
 end
 
 def onLButtonDown(flags,x,y,view)
-	@model.start_operation("Assign DoD")
+	# Selection changes are not undoable, so no operation is needed here.
 	ph=@model.active_view.pick_helper
 	ph.do_pick(x,y)
 	picked_element=ph.best_picked
@@ -71,11 +71,9 @@ def onLButtonDown(flags,x,y,view)
 	@model.selection.add(ci)
 	
 	Sketchup.set_status_text(@status)
-	@model.commit_operation
 end 
 
 def onLButtonDoubleClick(flags,x,y,view)
-	@model.start_operation("Assign DoD")
 	ph=@model.active_view.pick_helper
 	ph.do_pick(x,y)
 	picked_element=ph.best_picked
@@ -97,12 +95,15 @@ def onLButtonDoubleClick(flags,x,y,view)
 	sel.add(ci)
 	prompts = ["New DoD:"]
 	defaults = [ci.definition.get_attribute(JAD, "DoD", 0.0)]
-	results = inputbox(prompts, defaults, "Assign DoD")
+	results = UI.inputbox(prompts, defaults, "Assign DoD")
 	return if !results
+	# Only the change itself is wrapped in an operation, so the early
+	# returns above can no longer leave an operation open.
+	@model.start_operation("Assign DoD", true)
 	ci.definition.set_attribute(JAD, "DoD", results[0])
+	@model.commit_operation
 	
 	Sketchup.set_status_text(@status)
-	@model.commit_operation
 
 end 
 
