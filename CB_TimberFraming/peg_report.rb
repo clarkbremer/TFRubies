@@ -75,10 +75,11 @@ module CB_TF
           # cast a ray in the opposite direction - should be a peg face
           v.reverse!
           peg2, d = face_and_distance(p, v) 
-          if has_attribute?(peg2, "peg")
-            # If it's alreay marked "done", abort and move on. 
+          if peg2 && has_attribute?(peg2, "peg") # peg2 is nil when the ray hits nothing
+            # If it's alreay marked "done", skip this peg and move on.
+            # (`next`, not `break`: break also skipped the other pegs of this joint)
             if done.include?(deep_id(timber, tenon, peg2))
-              break
+              next
             else 
               # mark it as "done"
               done << deep_id(timber, tenon, peg2)
@@ -103,8 +104,8 @@ module CB_TF
               length += d
             end
           else
-            puts "** Aborting, companion peg not found."
-            break
+            puts "** Skipping peg, companion peg not found."
+            next
           end
 
 
