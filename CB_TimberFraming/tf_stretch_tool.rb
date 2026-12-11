@@ -69,6 +69,9 @@ end
     # deactivate is called when the tool is deactivated because
     # a different tool was selected
     def deactivate(view)
+        # Switching to another tool in the middle of a stretch: drop the
+        # unfinished stretch so no operation is left open.
+        Sketchup.active_model.abort_operation if @state == 1
         view.invalidate if @drawn
     end
 
@@ -299,9 +302,13 @@ end
     	
     	# put everything back the way we started
     	if @state == 1 
-    		self.reset(view)
-    	end	
-    	Sketchup.undo	
+    		# stretch still in progress: drop it
+    		Sketchup.active_model.abort_operation
+    		self.reset(view, false)
+    	else
+    		# previous stretch already finished: undo it, like the native Move tool
+    		Sketchup.undo
+    	end
     	
     	if @length < 0 
     		distance = distance * -1
@@ -313,8 +320,10 @@ end
     	mov_vec.transform!(@ci.transformation.inverse)
     	mov_vec.length = distance
     #	puts "mov_vec: " << mov_vec.to_s
+    	Sketchup.active_model.start_operation("Timber Framing Stretch", true)
     	move_it(mov_vec)
-    	self.reset(view)
+    	Sketchup.active_model.commit_operation
+    	self.reset(view, false)
     end
 
     # The draw method is called whenever the view is refreshed.  It lets the
@@ -346,8 +355,8 @@ end
     def onCancel(flag, view)
         # puts "tf stretch cancelled, @state = #{@state}"
         if @state == 1
-          self.reset(view)
-          Sketchup.undo  
+          Sketchup.active_model.abort_operation
+          self.reset(view, false)
         end
     end 
 
