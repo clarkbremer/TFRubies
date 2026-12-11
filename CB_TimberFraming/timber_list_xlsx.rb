@@ -49,7 +49,7 @@ module CB_TF
       if UI.messagebox("Timber list saved:\n#{file}\n\nOpen it now?", MB_YESNO) == IDYES
         UI.openURL(file_url(file))
       end
-    rescue Exception => e
+    rescue StandardError => e
       puts "Timber list: #{e.class}: #{e.message}\n#{e.backtrace&.first(8)&.join("\n")}"
       UI.messagebox("Error creating timber list:\n#{e.message}")
     ensure
