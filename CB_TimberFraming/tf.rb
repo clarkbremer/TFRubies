@@ -316,6 +316,22 @@ module CB_TF
   ##  TODO:
   ##  - Have we lost the ability for user to customize shop drawing styles?
 
+  # Style for the shop drawing scenes: ours if the model has it, otherwise
+  # SketchUp's default style, added and renamed. The added style is found by
+  # comparing the list before and after, because its name ("[Default Style]")
+  # is translated in other SketchUp languages, and the file may be missing.
+  def CB_TF.shop_style(styles, name)
+    style = styles.find { |s| s.name == name }
+    return style if style
+    before = styles.to_a
+    file = Sketchup.find_support_file("00Default Style.style", "Styles/Default Styles")
+    styles.add_style(file, false) if file
+    style = (styles.to_a - before).first || styles.selected_style
+    style.name = name
+    style.description = "Auto-added by Timber Framing Extensions for Shop Drawings"
+    style
+  end
+
   def CB_TF.make_shop_drawings(original, batch: false, preview: false, add_to_layout: false, layout_doc: nil)
     tm = Time.now
     side_spacing = Sketchup.read_default("TF", "side_spacing", "30").to_i
@@ -503,17 +519,7 @@ module CB_TF
     tf_3d_shops_layer.visible = false
     
     styles = model.styles
-    tf_shops_style = nil
-    styles.each do |s|
-      tf_shops_style = s if s.name == "tf_shops_style"
-    end
-    unless tf_shops_style
-      puts "tf_shops_style not found.  Adding it."
-      status = styles.add_style(Sketchup.find_support_file("00Default Style.style", "Styles/Default Styles"), false)
-      tf_shops_style = styles["[Default Style]"]
-      tf_shops_style.name = "tf_shops_style"
-      tf_shops_style.description = "Auto-added by Timber Framing Extensions for Shop Drawings"
-    end
+    tf_shops_style = shop_style(styles, "tf_shops_style")
     styles.selected_style = tf_shops_style
 
     # create the 3D view timber
@@ -683,17 +689,7 @@ module CB_TF
     status = tf_shops_page.update
     pages.selected_page = tf_shops_page
 
-    tf_3d_shops_style = nil
-    styles.each do |s|
-      tf_3d_shops_style = s if s.name == "tf_3d_shops_style"
-    end
-    unless tf_3d_shops_style
-      puts "tf_3d_shops_style not found.  Adding it."
-      status = styles.add_style(Sketchup.find_support_file("00Default Style.style", "Styles/Default Styles"), false)
-      tf_3d_shops_style = styles["[Default Style]"]
-      tf_3d_shops_style.name = "tf_3d_shops_style"
-      tf_3d_shops_style.description = "Auto-added by Timber Framing Extensions for Shop Drawings"
-    end
+    tf_3d_shops_style = shop_style(styles, "tf_3d_shops_style")
     styles.selected_style = tf_3d_shops_style
 
     tf_3d_shops_layer.visible = true

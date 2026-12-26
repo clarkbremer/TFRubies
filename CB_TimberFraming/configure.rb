@@ -1,5 +1,5 @@
 # load "G:/My Drive/TF/Sketchup/Rubies/CB_TimberFraming/CB_TimberFraming/configure.rb"
-
+require 'json'
 
 module CB_TF
   def CB_TF.configure
@@ -22,7 +22,7 @@ module CB_TF
         company_name: Sketchup.read_default("TF", "company_name", ""),
         side_spacing: Sketchup.read_default("TF", "side_spacing", "30"),
         dir_labels: Sketchup.read_default("TF", "dir_labels", true),
-        roundup: Sketchup.read_default("TF", "roundup", true),
+        roundup: Sketchup.read_default("TF", "roundup", 0), # same default as the code that uses it
         list_file_format: Sketchup.read_default("TF", "list_file_format", "C"),
         list_by_tag: Sketchup.read_default("TF", "list_by_tag", false),
         metric: Sketchup.read_default("TF", "metric", false),
@@ -43,7 +43,7 @@ module CB_TF
         vp3dw: Sketchup.read_default("TF", "vp3dw", 2.0),
         vp3dh: Sketchup.read_default("TF", "vp3dh", 10.0),
         t3do: Sketchup.read_default("TF", "t3do", "V"),
-      }.to_json,
+      }.to_json.gsub("</", "<\\/"), # JSON is a valid JS literal; escape "</" so text can't close the <script>
       javascript: File.read(File.join(path, "configure.js")),
       stylesheet: File.read(File.join(path, "configure.css"))
     }
