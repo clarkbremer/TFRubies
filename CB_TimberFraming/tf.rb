@@ -16,6 +16,7 @@ require "CB_TimberFraming/version.rb"
 require "CB_TimberFraming/component_instance.rb"
 require "CB_TimberFraming/timber_list.rb"
 require "CB_TimberFraming/layout.rb"
+require "digest"
 require "CB_TimberFraming/peg_report.rb"
 require "CB_TimberFraming/configure.rb"
 
@@ -715,11 +716,11 @@ module CB_TF
       if (preview)
         UI.messagebox("Preview of Shop Drawing.")
       else
-        shop_drawings_path = Sketchup.read_default("TF", "shop_drawings_path", "")
+        shop_drawings_path = shop_drawings_folder(model)
         if batch
           sd_file = File.join(shop_drawings_path, drawing_name)
           puts "batch mode, sd_file: #{sd_file}"
-          save_status = model.save_copy(sd_file)
+          save_status = !overwrites_model?(model, sd_file) && model.save_copy(sd_file)
           if save_status
             if add_to_layout
               result = append_page_to_layout(model, layout_doc, batch: true, override_shop_file: sd_file)
@@ -737,11 +738,11 @@ module CB_TF
               sd_file["\\"]="/"
             end
             print("saving shop drawings as:"+sd_file + "\n")
-            save_status = model.save_copy(sd_file)
+            save_status = !overwrites_model?(model, sd_file) && model.save_copy(sd_file)
             unless save_status
               UI.messagebox("Timber Framing: Error saving Shop Drawings.")
             else
-              Sketchup.write_default("TF", "shop_drawings_path", File.dirname(sd_file))
+              save_shop_drawings_folder(model, File.dirname(sd_file))
             end
           end
         end # not batch
@@ -775,10 +776,37 @@ module CB_TF
     end
   end  # make shop drawings
 
+  # The folder to suggest for shop drawings: the one chosen earlier for this
+  # model, otherwise the folder the model itself is saved in.
+  def CB_TF.shop_drawings_folder(model)
+    folder = Sketchup.read_default("TF", shop_drawings_folder_key(model), "").to_s
+    return folder if folder != "" && File.directory?(folder)
+    return "" if model.path == ""
+    File.dirname(model.path.tr("\\", "/"))
+  end
+
+  def CB_TF.save_shop_drawings_folder(model, folder)
+    Sketchup.write_default("TF", shop_drawings_folder_key(model), folder.tr("\\", "/"))
+  end
+
+  # One setting per model; hashed because a path is not safe as a setting name.
+  def CB_TF.shop_drawings_folder_key(model)
+    "shop_drawings_path_" + Digest::MD5.hexdigest(model.path.tr("\\", "/").downcase)
+  end
+
+  # A timber can have the same name as the project: never save over the open model.
+  def CB_TF.overwrites_model?(model, file)
+    file.tr("\\", "/").casecmp?(model.path.tr("\\", "/"))
+  end
+
   def CB_TF.batch_make_shop_drawings(with_layout: false)
     model = Sketchup.active_model
     project_name = model.title
-    shop_drawings_path = Sketchup.read_default("TF", "shop_drawings_path", "")
+    if model.path == ""
+      UI.messagebox("Current model must be saved before making shop drawings.")
+      return
+    end
+    shop_drawings_path = shop_drawings_folder(model)
 
     message = <<~MSG
     Shop drawings will be created for ALL visible components in this 
@@ -803,7 +831,7 @@ module CB_TF
     Sketchup.status_text = "Select Shop Drawing Folder"
     shop_drawings_path = UI.select_directory(title: "Select Shop Drawing Folder", directory: shop_drawings_path)
     return unless shop_drawings_path
-    Sketchup.write_default("TF", "shop_drawings_path", shop_drawings_path)
+    save_shop_drawings_folder(model, shop_drawings_path)
 
     if with_layout
       layout_message = <<~LAYOUT_MSG
