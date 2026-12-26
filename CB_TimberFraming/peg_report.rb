@@ -31,6 +31,7 @@ module CB_TF
     # for every CI in model
     report = {}
     done = []
+    metric = Sketchup.read_default("TF", "metric", 0).to_i == 1
     mm = Sketchup.active_model
     mm.entities.grep(Sketchup::ComponentInstance) do |timber|
       # for every sub-component that's a tenon
@@ -75,10 +76,11 @@ module CB_TF
           # cast a ray in the opposite direction - should be a peg face
           v.reverse!
           peg2, d = face_and_distance(p, v) 
-          if has_attribute?(peg2, "peg")
-            # If it's alreay marked "done", abort and move on. 
+          if peg2 && has_attribute?(peg2, "peg") # peg2 is nil when the ray hits nothing
+            # If it's alreay marked "done", skip this peg and move on.
+            # (`next`, not `break`: break also skipped the other pegs of this joint)
             if done.include?(deep_id(timber, tenon, peg2))
-              break
+              next
             else 
               # mark it as "done"
               done << deep_id(timber, tenon, peg2)
@@ -103,13 +105,17 @@ module CB_TF
               length += d
             end
           else
-            puts "** Aborting, companion peg not found."
-            break
+            puts "** Skipping peg, companion peg not found."
+            next
           end
 
 
           # merge peg to report
-          length = (length + 0.1).round # if timbers are 1/2" under, we want to make sure we round up
+          if metric
+            length = (length * 25.4).round # SketchUp works in inches internally; report whole mm
+          else
+            length = (length + 0.1).round # if timbers are 1/2" under, we want to make sure we round up
+          end
           if report[length] 
             report[length] += 1
           else
@@ -120,11 +126,11 @@ module CB_TF
     end
     # display the report
     report = report.sort_by{|k,v| k}
-    display_peg_report(report)
+    display_peg_report(report, metric)
     puts "peg report complete"
   end # peg_report
 
-  def CB_TF.display_peg_report(report)
+  def CB_TF.display_peg_report(report, metric = false)
     table_html = ""
     report.each do |size, count| 
       table_html += "<tr><td>#{size}</td><td>#{count}</td></tr>"
@@ -175,7 +181,7 @@ module CB_TF
           <h1>Peg Report</h1>
           <table>
             <tr>
-              <th>Length</th>
+              <th>Length (#{metric ? "mm" : "in"})</th>
               <th>Count</th>
             </tr>
             #{table_html}

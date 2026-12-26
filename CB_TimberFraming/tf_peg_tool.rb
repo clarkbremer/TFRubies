@@ -170,7 +170,8 @@ module CB_TF
     def onLButtonUp(flags, x, y, view)
       # If we are doing a drag, then create the line on the mouse up event
       if( @dragging && @ip2.valid? )
-        self.create_geometry(@ip1.position, @ip2.position,view)
+        # create_geometry expects joint (local) coordinates, like the click path
+        self.create_geometry(@lp1, @lp2,view)
         self.reset(view)
       end
     end
@@ -226,8 +227,9 @@ module CB_TF
 
     	if @state == 1 and @ip2.valid?
     		# the user entered values in the VCB before the second click, so we just use the current cursor values, and offset from there
-  	    pt1 = @ip1.position
-    		pt2 = @ip2.position
+    		# use the local (joint) coordinates from onMouseMove, like the click path
+  	    pt1 = @lp1.clone
+    		pt2 = @lp2.clone
     	elsif @num_pegs > 0
     		# the user entered values after placing a peg.  We need to retrieve the cursor values they used when placing that peg so 
     		# that we can offset from them.  Also erase that peg.
@@ -269,7 +271,9 @@ module CB_TF
     		end	
     		ctr = Geom::Point3d.new(pt1.x+off1, pt1.y+off2, pt1.z)
     	else
-    		print("no common plane?")
+    		# no common plane: nothing sensible to place
+    		UI.beep
+    		return
     	end
     		
         # Create a peg
