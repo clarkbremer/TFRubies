@@ -85,10 +85,12 @@ module CB_TF
             return
         end
         project_name = get_project_name(model)
+        return unless project_name
 
         doc = open_or_create_layout_doc(project_name, File.dirname(model.path))
+        return unless doc # template dialog cancelled, or file open in LayOut
 
-        append_page_to_layout(model, doc)
+        return unless append_page_to_layout(model, doc) == true
         
         puts "#{model.title} added to #{project_name}"
         Sketchup.status_text = ""
@@ -110,6 +112,11 @@ module CB_TF
             return
         end        
         return project_name
+    end
+
+    def CB_TF.first_unlocked_layer(layers)
+        layers.each { |layer| return layer unless layer.locked? }
+        nil
     end
 
     def CB_TF.shop_drawing_model?(model)
@@ -157,6 +164,7 @@ module CB_TF
             default_layer = nil
             layers = doc.layers
             layers.each { |layer| default_layer = layer if layer.name == "Default" }
+            default_layer ||= first_unlocked_layer(layers) # "Default" is translated in other languages
             if model_path == ""
                 anchor = Geom::Point2d.new(pi.width / 2, pi.height / 2)
                 text = Layout::FormattedText.new("#{project_name} Shop Drawings", anchor, Layout::FormattedText::ANCHOR_TYPE_CENTER_CENTER)
@@ -229,7 +237,11 @@ module CB_TF
             end
         end
 
-        unless model.modified?
+        # LayOut reads the .skp from disk, so unsaved changes must be saved first.
+        # (Was "unless model.modified?", which skipped exactly the changed models.)
+        # Not with override_shop_file: then `model` is the main model in the middle
+        # of Make Shop Drawings, and the shop file was already written by save_copy.
+        if model.modified? && !override_shop_file
             save_status = model.save()
             unless save_status
                 UI.messagebox("Shop drawing model must be saved before sending to layout")
@@ -240,6 +252,7 @@ module CB_TF
         default_layer = nil
         layers = doc.layers
         layers.each { |layer| default_layer = layer if layer.name == "Default" }
+        default_layer ||= first_unlocked_layer(layers) # "Default" is translated in other languages
 
         pages = doc.pages
         existing_page = nil
