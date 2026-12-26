@@ -357,6 +357,8 @@ end
         if @state == 1
           Sketchup.active_model.abort_operation
           self.reset(view, false)
+          # Esc (0): nothing left to redo, a distance typed now must not undo earlier work
+          @last_comp_moved = nil if flag == 0
         end
     end 
 
