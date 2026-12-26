@@ -335,6 +335,7 @@ module CB_TF
       return
 		end
     model.start_operation("Make shop drawings", true)
+    op_phase = 1 # see the rescue at the end of this method
 
     # save this stuff so we can restore the view after
     view = model.active_view
@@ -631,6 +632,7 @@ module CB_TF
     # https://forums.sketchup.com/t/after-exploding-a-group-at-the-root-context-undo-causes-a-bugsplat/268302
     model.commit_operation 
     model.start_operation("Make Shop Drawings (will be undone)", true) # I only want to Undo up to this point, so I can't set the 4th argument to true
+    op_phase = 2
 
     puts("adjusting camera settings")
     camera = Sketchup::Camera.new
@@ -711,6 +713,7 @@ module CB_TF
     status = tf_3d_shops_page.update
     pages.selected_page = tf_shops_page
 
+    op_phase = 3 # from here on, the rescue/ensure below puts everything back
     begin
       if (preview)
         UI.messagebox("Preview of Shop Drawing.")
@@ -773,6 +776,15 @@ module CB_TF
       Sketchup.undo
       puts "view restored"
     end
+  rescue StandardError => e
+    # An error before the save step used to leave an operation open (the
+    # begin/ensure above only covers the save step). Roll the model back
+    # instead, so nothing is left half-done.
+    raise if op_phase.nil? || op_phase == 3
+    model.abort_operation
+    Sketchup.undo if op_phase == 2 # the first part was already committed
+    model.active_view.camera = save_cam
+    UI.messagebox("Timber Framing: Error creating shop drawings: " + e.message)
   end  # make shop drawings
 
   def CB_TF.batch_make_shop_drawings(with_layout: false)
@@ -981,6 +993,7 @@ module CB_TF
       UI.messagebox("The component must be solid (except for the cutting face)")
       return
     end
+    Sketchup.active_model.start_operation("Create Joint", true)
     dfn = sel.definition
     unless dfn.behavior.is2d?
       #print ("was not set to glue - setting it now.\n")
@@ -1029,6 +1042,7 @@ module CB_TF
       end
     end
     bfs.each {|base| base.erase! if base.valid?}
+    Sketchup.active_model.commit_operation
   end
 
 
@@ -1056,7 +1070,9 @@ module CB_TF
     return nil unless sel_is_tenon
     sel = selected_component
     dfn = sel.definition
+    Sketchup.active_model.start_operation("Remove Joint", true)
     dfn.delete_attribute(JAD, "tenon")
+    Sketchup.active_model.commit_operation
     #print "tenon cleared:", sel, "\n"
   end
 
@@ -1067,17 +1083,21 @@ module CB_TF
   ##
   def CB_TF.make_peg
     return nil unless sel=selected_face
+    Sketchup.active_model.start_operation("Create Peg", true)
     sel.set_attribute(JAD, "peg", true)
+    Sketchup.active_model.commit_operation
     print "peg made:", sel, "\n"
   end
 
   def CB_TF.set_dod(sel)
     prompts = ["Degree of Difficulty:"]
     defaults = [sel.definition.get_attribute(JAD, "DoD", 0.0)]
-    results = inputbox(prompts, defaults, "Set New DoD")
+    results = UI.inputbox(prompts, defaults, "Set New DoD")
     return if !results
     dod = results[0]
+    Sketchup.active_model.start_operation("Set DoD", true)
     sel.definition.set_attribute(JAD, "DoD", dod)
+    Sketchup.active_model.commit_operation
     #print ("DoD set to "+ dod.to_s+"\n")
   end
 
