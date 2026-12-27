@@ -13,6 +13,12 @@ module CB_TF
 
         message = <<~MSG
         READ THIS:
+
+        ***
+        Note:  This method will be deprecated soon.  If it is part of your workflow,
+        please start using Make Shop Drawings (Batch) instead.
+        ***
+
         On the next screen, you will choose a Layout TEMPLATE file.
 
         All *.skp files in the folder
@@ -33,15 +39,8 @@ module CB_TF
 
         doc = open_or_create_layout_doc(project_name, File.dirname(first_file_name))
         return unless doc
-
-        if SKETCHUP_CONSOLE.visible?
-            leave_console_open = true
-        else
-            SKETCHUP_CONSOLE.show
-        end
-
+        
         count = 0
-
         result = append_page_to_layout(model, doc, batch: true)
         if result == true
             count +=1
@@ -67,13 +66,9 @@ module CB_TF
             elsif result == IDCANCEL
                 break
             end
-            if Sketchup.platform == :platform_osx
-                # puts "We're on MacOS, so closing the file..."
-                model.close
-            end
+            model.close
         end
 
-        SKETCHUP_CONSOLE.hide unless leave_console_open
         puts "#{count} pages added to #{project_name}"
         UI.messagebox "#{count} pages added to Layout Doc #{project_name}"
     end
@@ -85,13 +80,13 @@ module CB_TF
             return
         end
         project_name = get_project_name(model)
+        return unless project_name
 
         doc = open_or_create_layout_doc(project_name, File.dirname(model.path))
 
-        append_page_to_layout(model, doc)
+        return unless append_page_to_layout(model, doc) == true
         
         puts "#{model.title} added to #{project_name}"
-        Sketchup.status_text = ""
         UI.messagebox("Page #{model.title} added to \"#{project_name}.layout\"")
     end
 
@@ -110,6 +105,11 @@ module CB_TF
             return
         end        
         return project_name
+    end
+
+    def CB_TF.first_unlocked_layer(layers)
+        layers.each { |layer| return layer unless layer.locked? }
+        nil
     end
 
     def CB_TF.shop_drawing_model?(model)
@@ -131,7 +131,6 @@ module CB_TF
         layout_file_name = File.join(sd_path, "#{project_name}.layout")
         puts "layout_file_name: #{layout_file_name}"
         if layout_file_name && File.exist?(layout_file_name)
-            Sketchup.status_text = "Opening the Layout Doc (this can take a while)..."
             puts "#{DateTime.now.strftime("%H:%M:%S:%L")} - Before  Layout::Document.open()"
             doc =  Layout::Document.open(layout_file_name)
             puts "#{DateTime.now.strftime("%H:%M:%S:%L")} - After  Layout::Document.open()"
@@ -157,6 +156,8 @@ module CB_TF
             default_layer = nil
             layers = doc.layers
             layers.each { |layer| default_layer = layer if layer.name == "Default" }
+            default_layer ||= first_unlocked_layer(layers) # "Default" is translated in other languages
+
             if model_path == ""
                 anchor = Geom::Point2d.new(pi.width / 2, pi.height / 2)
                 text = Layout::FormattedText.new("#{project_name} Shop Drawings", anchor, Layout::FormattedText::ANCHOR_TYPE_CENTER_CENTER)
@@ -192,8 +193,6 @@ module CB_TF
             page_name = model.title
             page_path = model.path
         end
-        Sketchup.status_text = "Adding page #{page_name} to Layout Doc"
-        #puts "#{DateTime.now.strftime("%H:%M:%S:%L")} - Begin Adding page #{page_name} to Layout Doc"
 
         scenes = model.pages
         tf_3d_shops_scene = nil
@@ -216,7 +215,7 @@ module CB_TF
             else
                 UI.messagebox("This does not look like a shop drawing model (missing special scenes)")
             end
-            return
+            return false
         end
 
         # find the shop_3d_timber, which is where we stashed the qty and size
@@ -229,17 +228,19 @@ module CB_TF
             end
         end
 
-        unless model.modified?
+        if model.modified? && !override_shop_file
+            UI.messagebox("I'm saving the model now")
             save_status = model.save()
             unless save_status
                 UI.messagebox("Shop drawing model must be saved before sending to layout")
-                return
+                return false
             end
         end
 
         default_layer = nil
         layers = doc.layers
         layers.each { |layer| default_layer = layer if layer.name == "Default" }
+        default_layer ||= first_unlocked_layer(layers) # "Default" is translated in other languages
 
         pages = doc.pages
         existing_page = nil

@@ -104,11 +104,20 @@ module CB_TF
         end
       end
       victims.each { |v| @list.delete(v)}
+    end
 
-  #    @list.each do |t|
-  #      print(t.count.to_s + " " +t.w.to_s + " " +t.d.to_s + " " +t.ft.to_s + "\n")
-  #    end
+    def set_list(l)
+      @list = l
+    end
 
+    def get_list
+      return @list
+    end
+
+    def +(other)
+      n = TimberList.new()
+      n.set_list(@list + other.get_list)
+      return n
     end
   end
 
@@ -137,7 +146,6 @@ module CB_TF
       cl.add(timber, min_extra_timber_length, metric, roundup)   # all timbers
       timber_count = timber_count+1
       #print(timber_count.to_s + " timbers added\n");
-      Sketchup.status_text = "Creating Timber List: " + timber_count.to_s + " / " + timber_total.to_s
     end
 
     print("sorting\n")

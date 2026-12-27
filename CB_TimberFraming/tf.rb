@@ -713,7 +713,7 @@ module CB_TF
 
     begin
       if (preview)
-        UI.messagebox("Preview of Shop Drawing.")
+        UI.messagebox("Preview of Shop Drawing: #{timber_name}")
       else
         shop_drawings_path = Sketchup.read_default("TF", "shop_drawings_path", "")
         if batch
@@ -808,8 +808,12 @@ module CB_TF
     if with_layout
       layout_message = <<~LAYOUT_MSG
       On the next screen, you will choose a Layout TEMPLATE file.
+
       The layout doc: "#{project_name}.layout" 
       will be created using that template.
+
+      If a layout doc with that name already 
+      exists, it will be OVERWRITTEN.
 
       This will take a while - go get coffee.
 
@@ -819,7 +823,6 @@ module CB_TF
       return unless result == IDYES
     end
 
-    Sketchup.status_text = "Selecting Timbers for Batch Shop Drawings"
     min_extra_timber_length = Sketchup.read_default("TF", "min_extra_timber_length", "24").to_i
     s = Sketchup.read_default("TF", "metric", 0).to_i
     if s == 1
@@ -832,37 +835,43 @@ module CB_TF
       else roundup = false
     end
 
-    if SKETCHUP_CONSOLE.visible?
-      leave_console_open = true
-    else
-      SKETCHUP_CONSOLE.show
-    end
-
     cl, scantlings, timbers = collect_timber_lists(min_extra_timber_length, metric, roundup)
 
+    @batch_timbers = []
+    @batch_timbers = timbers + scantlings
+    @batch_index = 0;
+    puts "#{@batch_timbers.count} batch timbers"
     layout_doc = nil
 
     if with_layout
+      lo_fname = File.join(shop_drawings_path, "#{project_name}.layout")
+      if File.exist?(lo_fname)
+        begin
+          File.delete(lo_fname) 
+        rescue Errno::ENOENT, Errno::EACCES => e
+          UI.messagebox("Error creating layout file #{lo_fname}.  Is it open in Layout?")
+          return
+        end
+      end
       layout_doc = open_or_create_layout_doc(project_name, shop_drawings_path, model.path)
       return unless layout_doc
     end
 
-    count = 0
-    timbers.each do |timber|
-      Sketchup.status_text = "Making shop drawing for #{timber.name}"
-      t = model.entities.grep(Sketchup::ComponentInstance).find {|ci| ci.persistent_id == timber.id}
-      make_shop_drawings(t, batch: true, add_to_layout: with_layout, layout_doc: layout_doc)
-      count += 1
-    end
-    scantlings.each do |timber|
-      Sketchup.status_text = "Making shop drawing for #{timber.name}"
-      t = model.entities.grep(Sketchup::ComponentInstance).find {|ci| ci.persistent_id == timber.id}
-      make_shop_drawings(t, batch: true, add_to_layout: with_layout, layout_doc: layout_doc)
-      count += 1
-    end
-    SKETCHUP_CONSOLE.hide unless leave_console_open
-    UI.messagebox("#{count} shop drawings created.")
+    batch_process(0, with_layout, layout_doc)
   end  # batch_make_shop_drawings 
+
+  def CB_TF.batch_process(i, with_layout, layout_doc)
+    if i >= @batch_timbers.count
+      UI.messagebox("#{@batch_timbers.count} shop drawings created.")
+      return
+    end
+    model = Sketchup.active_model
+    timber = @batch_timbers[i]
+    t = model.entities.grep(Sketchup::ComponentInstance).find {|ci| ci.persistent_id == timber.id}
+    make_shop_drawings(t, batch: true, add_to_layout: with_layout, layout_doc: layout_doc)
+    Sketchup.status_text = "Created shop drawing for #{timber.name}"
+    UI.start_timer(0) {batch_process(i+1, with_layout, layout_doc)}
+  end
 
   def CB_TF.is_2d?(dd)
     bounds = dd.bounds
