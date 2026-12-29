@@ -292,7 +292,7 @@ end
         rescue
             # Error parsing the text
             UI.beep
-            puts "Cannot convert #{text} to a Length"
+            CB_TF.debug("Cannot convert #{text} to a Length")
             distance = nil
             Sketchup::set_status_text "", SB_VCB_VALUE
         end

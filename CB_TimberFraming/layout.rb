@@ -69,7 +69,7 @@ module CB_TF
             model.close
         end
 
-        puts "#{count} pages added to #{project_name}"
+        CB_TF.debug("#{count} pages added to #{project_name}")
         UI.messagebox "#{count} pages added to Layout Doc #{project_name}"
     end
 
@@ -86,7 +86,7 @@ module CB_TF
 
         return unless append_page_to_layout(model, doc) == true
         
-        puts "#{model.title} added to #{project_name}"
+        CB_TF.debug("#{model.title} added to #{project_name}")
         UI.messagebox("Page #{model.title} added to \"#{project_name}.layout\"")
     end
 
@@ -99,7 +99,7 @@ module CB_TF
                 break
             end
         end
-        puts "project_name: #{project_name}"
+        CB_TF.debug("project_name: #{project_name}")
         unless project_name
             UI.messagebox("This does not look like a shop drawing model (missing 3D Timber)")
             return
@@ -129,11 +129,11 @@ module CB_TF
 
     def CB_TF.open_or_create_layout_doc(project_name, sd_path, model_path = "")
         layout_file_name = File.join(sd_path, "#{project_name}.layout")
-        puts "layout_file_name: #{layout_file_name}"
+        CB_TF.debug("layout_file_name: #{layout_file_name}")
         if layout_file_name && File.exist?(layout_file_name)
-            puts "#{DateTime.now.strftime("%H:%M:%S:%L")} - Before  Layout::Document.open()"
+            CB_TF.debug("#{DateTime.now.strftime("%H:%M:%S:%L")} - Before  Layout::Document.open()")
             doc =  Layout::Document.open(layout_file_name)
-            puts "#{DateTime.now.strftime("%H:%M:%S:%L")} - After  Layout::Document.open()"
+            CB_TF.debug("#{DateTime.now.strftime("%H:%M:%S:%L")} - After  Layout::Document.open()")
             begin
                 doc.save
             rescue ArgumentError  => err
@@ -142,10 +142,10 @@ module CB_TF
             end
         else
             Sketchup.status_text = "Choose a Layout Template"
-            puts "existing LO doc not found, creating new"
+            CB_TF.debug("existing LO doc not found, creating new")
             layout_template_path =  Sketchup.read_default("TF", "layout_template_path", "")
             template_file_name = UI.openpanel("Choose a Layout Template", layout_template_path, "Layout|*.layout||")
-            puts "template_file_name: #{template_file_name}"
+            CB_TF.debug("template_file_name: #{template_file_name}")
             return unless template_file_name
             doc = Layout::Document.new(template_file_name)
             page = doc.pages.first
@@ -166,7 +166,7 @@ module CB_TF
                 text.style = style
                 doc.add_entity(text, default_layer, page)
             else    
-                puts "adding model to title page: #{model_path}"
+                CB_TF.debug("adding model to title page: #{model_path}")
                 view_bounds = Geom::Bounds2d.new(pi.width / 4, pi.height / 4, pi.width / 2, pi.height / 2)
                 viewport = Layout::SketchUpModel.new(model_path, view_bounds)
                 doc.add_entity( viewport, default_layer, page )
@@ -178,7 +178,7 @@ module CB_TF
             while layout_template_path.index("\\")
                 layout_template_path["\\"]="/"
             end
-            puts "saving layout_template_path: #{layout_template_path}"
+            CB_TF.debug("saving layout_template_path: #{layout_template_path}")
             Sketchup.write_default("TF", "layout_template_path", layout_template_path)
         end
        
@@ -210,8 +210,8 @@ module CB_TF
 
         if tf_3d_shops_scene == nil || tf_shops_scene == nil
             if batch
-                puts "Skipping page #{page_name}.  It does not appear to be a shop drawing (special scenes not found):"
-                puts "\ttf_3d_shops_scene: #{tf_3d_shops_scene}, tf_shops_scene: #{tf_shops_scene}"
+                CB_TF.debug("Skipping page #{page_name}.  It does not appear to be a shop drawing (special scenes not found):")
+                CB_TF.debug("\ttf_3d_shops_scene: #{tf_3d_shops_scene}, tf_shops_scene: #{tf_shops_scene}")
             else
                 UI.messagebox("This does not look like a shop drawing model (missing special scenes)")
             end
@@ -223,7 +223,7 @@ module CB_TF
             if ci.name == "shop_3d_timber"
                 qty = ci.get_attribute(JAD, "qty")
                 tsize = ci.get_attribute(JAD, "tsize")
-                puts ("send_shops_to_layout: Name= #{page_name}, qty= #{qty}, size= #{tsize}")
+                CB_TF.debug("send_shops_to_layout: Name= #{page_name}, qty= #{qty}, size= #{tsize}")
                 break
             end
         end
@@ -339,7 +339,7 @@ module CB_TF
     ##  Add auto-dimensions to shop drawings
     ##
     def CB_TF.add_auto_dimensions(layout_model)
-        puts "Adding Dimensions to shop drawings"
+        CB_TF.debug("Adding Dimensions to shop drawings")
 
         model = Sketchup.active_model
         lowest_z = 1000
@@ -370,12 +370,12 @@ module CB_TF
             next unless ent.instance_of? Sketchup::ComponentInstance
             next unless ent.definition.get_attribute( JAD, "tenon", false)
             next if ent.hidden?
-            puts "ent found: #{ent.definition.name}"
+            CB_TF.debug("ent found: #{ent.definition.name}")
             end_point = Geom::Point3d.new(0,0,0)
             end_point.transform!ent.transformation  # origin of ent in timber space
-            puts "Origin of ent in timber coordinates: #{end_point.to_s}"
+            CB_TF.debug("Origin of ent in timber coordinates: #{end_point.to_s}")
             end_point.transform!ci.transformation  # origin of ent in global space
-            puts "Origin of ent in global coordinates: #{end_point.to_s}"
+            CB_TF.debug("Origin of ent in global coordinates: #{end_point.to_s}")
             end_point.y = 0
             end_eps << { pt: end_point, ci: ci, pid: ci.persistent_id }
         end
@@ -383,9 +383,9 @@ module CB_TF
         start_point = Geom::Point3d.new(0,0,0)
         start_vertex = cd.entities.add_cpoint(start_point)
         # start_vertex = vertex_at_origin(ci)
-        puts "start_vertex: #{start_vertex.position.inspect}"
+        CB_TF.debug("start_vertex: #{start_vertex.position.inspect}")
         start_point.transform!ci.transformation  # origin of timber in global space
-        puts "Origin of timber in global coordinates: #{start_point.to_s}"
+        CB_TF.debug("Origin of timber in global coordinates: #{start_point.to_s}")
 
         start_point.y = 0
         start_point.z = lowest_z
@@ -399,7 +399,7 @@ module CB_TF
             a[:pt].x <=> b[:pt].x
         end
 
-        puts "layout_model: #{layout_model.inspect}, start_point: #{start_point.inspect}, pid: #{ci.persistent_id.inspect}"
+        CB_TF.debug("layout_model: #{layout_model.inspect}, start_point: #{start_point.inspect}, pid: #{ci.persistent_id.inspect}")
 
         # layout_model.entities.entities.each do |ent|
         #     puts "Layout Model Ent: #{ent.inspect}"
@@ -421,10 +421,10 @@ module CB_TF
 
         z_offset = 1
         end_eps.each do |ep|
-            puts "Adding dimension linear with: "
-            puts "  start_point: #{start_point}"
-            puts "  end_point: #{ep[:pt]}"
-            puts "  z_offset: #{z_offset}"
+            CB_TF.debug("Adding dimension linear with: ")
+            CB_TF.debug("  start_point: #{start_point}")
+            CB_TF.debug("  end_point: #{ep[:pt]}")
+            CB_TF.debug("  z_offset: #{z_offset}")
             # end_cp = Layout::ConnectionPoint.new(layout_model, ep[:pt], ep[:pid])
             end_cp = Layout::ConnectionPoint.new(layout_model, ep[:pt])
     #        dim = model.active_entities.add_dimension_linear(start_point, ep, [0,0,z_offset])
@@ -433,7 +433,7 @@ module CB_TF
             z_offset += 0.25
         end
 
-        puts "done adding dimensions to shop drawings"
+        CB_TF.debug("done adding dimensions to shop drawings")
     end
 
     # def CB_TF.auto_dimension_mortise(mortise)

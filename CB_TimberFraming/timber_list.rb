@@ -71,7 +71,7 @@ module CB_TF
     end
 
     def sort!
-      print("sorting\n");
+      CB_TF.debug("sorting")
         @list.sort! do |a,b|
         if a.w != b.w then
           b.w <=> a.w
@@ -148,12 +148,12 @@ module CB_TF
       #print(timber_count.to_s + " timbers added\n");
     end
 
-    print("sorting\n")
+    CB_TF.debug("sorting")
     nl.sort!
     ul.sort!
-    print("condensing\n")
+    CB_TF.debug("condensing")
     cl.condense!
-    puts "collected #{nl.count} timbers, #{ul.count} scantlings, #{cl.count} unique sizes"
+    CB_TF.debug("collected #{nl.count} timbers, #{ul.count} scantlings, #{cl.count} unique sizes")
 
     return cl, ul, nl
   end
@@ -182,8 +182,8 @@ module CB_TF
           end
         end
         if tl_file_name
-          puts("saving timber list as: #{tl_file_name}")
-          puts("Using tally by tag") if tally_by_tag
+          CB_TF.debug("saving timber list as: #{tl_file_name}")
+          CB_TF.debug("Using tally by tag") if tally_by_tag
           begin
             File.delete(tl_file_name)
           rescue
@@ -235,13 +235,13 @@ module CB_TF
           # print("Added timber to tag #{ll.name}\n");
         end
   
-        print("condensing\n")
+        CB_TF.debug("condensing")
         layer_lists.each_value do |list|
           list.condense!
         end
       end  
 
-      print("exporting\n")
+      CB_TF.debug("exporting")
       case file_format
       when "C"  # csv mode
         tl_file << "\nTimbers:\n"
@@ -253,7 +253,7 @@ module CB_TF
         row+=1
         nl.each do |ct|
           if (ct.count > 1)
-            print("warning: duplicate named timber:"+ct.name+"\n")
+            CB_TF.debug("warning: duplicate named timber:"+ct.name)
             UI.messagebox("Warning: Duplicate Named Timber: " + ct.name + "\nDimensions will not be correct in list.")
           end
           ct.count.times do
@@ -340,7 +340,7 @@ module CB_TF
         total_bf = 0.0
         nl.each do |ct|
           if (ct.count > 1)
-            print("warning: duplicate named timber:"+ct.name+"\n")
+            CB_TF.debug("warning: duplicate named timber:"+ct.name)
             UI.messagebox("Warning: Duplicate Named Timber: " + ct.name + "\nDimensions will not be correct in list.")
           end
           ct.count.times do
@@ -430,10 +430,10 @@ module CB_TF
 
         tl_file.close
       end  # file format case
-      print("Timber list created.\n")
+      CB_TF.debug("Timber list created.")
       begin
         rescue
-          print("Error creating timber list: " + $!.message + "\n")
+          CB_TF.debug("Error creating timber list: " + $!.message)
           UI.messagebox("Error creating timber list: " + $!.message)
         ensure
       end

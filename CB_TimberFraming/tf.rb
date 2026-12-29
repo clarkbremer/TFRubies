@@ -9,6 +9,7 @@
 ##
 ## todo:  Does `extend self` allow me to get rid of all the CB_TF.* ugliness?
 require 'sketchup.rb'
+require "CB_TimberFraming/debug.rb"
 require 'CB_TimberFraming/tf_peg_tool.rb'
 require 'CB_TimberFraming/tf_stretch_tool.rb'
 require 'CB_TimberFraming/assign_dod_tool.rb'
@@ -57,13 +58,13 @@ module CB_TF
     mm = Sketchup.active_model
     vv = mm.active_view
     ss = mm.selection
-    print ss[0].to_s + "\n"
+    CB_TF.debug(ss[0].to_s)
   end
 
   def CB_TF.print_bounds(c)
-    print("Comp Bounds:  w:"+c.bounds.width.to_s+"\t d:"+c.bounds.depth.to_s+"\t h:"+c.bounds.height.to_s+"\n")
+    CB_TF.debug("Comp Bounds:  w:"+c.bounds.width.to_s+"\t d:"+c.bounds.depth.to_s+"\t h:"+c.bounds.height.to_s)
     for i in 0..7
-      print "\t" + c.bounds.corner(i).to_s + "\n"
+      CB_TF.debug("\t" + c.bounds.corner(i).to_s)
     end
   end
 
@@ -145,7 +146,7 @@ module CB_TF
   # This method has nothing to do with the create_pegs or project_pegs method used in shop drawings.
   def CB_TF.show_pegs
     model = Sketchup.active_model
-    puts "show pegs start_operation"
+    CB_TF.debug("show pegs start_operation")
     model.start_operation("Show Pegs", true)
     peg_layer = Sketchup.active_model.layers.add COSMETIC_PEG_LAYER_NAME
     peg_count = 0
@@ -183,8 +184,8 @@ module CB_TF
         end
       end
     end
-    print(peg_count.to_s + " Pegs drawn.\n")
-    puts "Show Pegs commit_operation"
+    CB_TF.debug(peg_count.to_s + " Pegs drawn.")
+    CB_TF.debug("Show Pegs commit_operation")
     model.commit_operation
   end
 
@@ -281,7 +282,7 @@ module CB_TF
       next if (tv0.z == 0) and (tv1.z == 0) # edges on the cutting face are exempt
       next if edge.curve # egdes that are part of a curve, like a peg hole, are exempt.
       if edge.faces.count <= 1
-        puts "has_leaks? found bad edge: #{edge}"
+        CB_TF.debug("has_leaks? found bad edge: #{edge}")
         return true
       end
     end
@@ -499,7 +500,7 @@ module CB_TF
           # get rid of the temp
           tmortise.erase!
           if not reglue(mortise)
-            print("reglue failed.\n")
+            CB_TF.debug("reglue failed.")
           end
           project_pegs(mortise, new_timber)
         end
@@ -641,7 +642,7 @@ module CB_TF
     model.start_operation("Make Shop Drawings (will be undone)", true) # I only want to Undo up to this point, so I can't set the 4th argument to true
     op_phase = 2
 
-    puts("adjusting camera settings")
+    CB_TF.debug("adjusting camera settings")
     camera = Sketchup::Camera.new
     camera.perspective = false
     up = camera.up
@@ -679,7 +680,7 @@ module CB_TF
 
     result = model.definitions.purge_unused
     if not result
-      print("purge failed\n")
+      CB_TF.debug("purge failed")
     end
     sel.clear
     shop_dwg.each {|dwg| sel.add(dwg)}
@@ -718,7 +719,7 @@ module CB_TF
         shop_drawings_path = shop_drawings_folder(model)
         if batch
           sd_file = File.join(shop_drawings_path, drawing_name)
-          puts "batch mode, sd_file: #{sd_file}"
+          CB_TF.debug("batch mode, sd_file: #{sd_file}")
           save_status = !overwrites_model?(model, sd_file) && model.save_copy(sd_file)
           if save_status
             if add_to_layout
@@ -729,14 +730,14 @@ module CB_TF
           end 
           #end batch
         else
-          puts("showing file save dialog.  Drawing name: #{drawing_name}")
+          CB_TF.debug("showing file save dialog.  Drawing name: #{drawing_name}")
           sd_file = UI.savepanel("Save Shop Drawings", shop_drawings_path, drawing_name)  
           if sd_file
-            print("File name returned from save dialog: "+ sd_file + "\n")
+            CB_TF.debug("File name returned from save dialog: "+ sd_file)
             while sd_file.index("\\")
               sd_file["\\"]="/"
             end
-            print("saving shop drawings as:"+sd_file + "\n")
+            CB_TF.debug("saving shop drawings as:"+sd_file)
             save_status = !overwrites_model?(model, sd_file) && model.save_copy(sd_file)
             unless save_status
               UI.messagebox("Timber Framing: Error saving Shop Drawings.")
@@ -747,14 +748,14 @@ module CB_TF
         end # not batch
       end  #not preview
     rescue
-      print("Timber Framing: Error creating shop drawings: " + $!.message + "\n")
+      CB_TF.debug("Timber Framing: Error creating shop drawings: " + $!.message)
       UI.messagebox("Timber Framing: Error creating shop drawings: " + $!.message)
     ensure
       # now put everyting back the way we found it!
-      puts "putting it back"
+      CB_TF.debug("putting it back")
       model.commit_operation
       Sketchup.undo
-      puts "undo complete"
+      CB_TF.debug("undo complete")
       model.start_operation("Cleanup after Make Shop Drawings", true, false, true)
       pages.erase(tf_3d_shops_page)
       pages.erase(tf_shops_page)
@@ -771,7 +772,7 @@ module CB_TF
       model.definitions.purge_unused      
       model.commit_operation
       Sketchup.undo
-      puts "view restored"
+      CB_TF.debug("view restored")
     end
   rescue StandardError => e
     # An error before the save step used to leave an operation open (the
@@ -876,7 +877,7 @@ module CB_TF
     @batch_timbers = []
     @batch_timbers = timbers + scantlings
     @batch_index = 0;
-    puts "#{@batch_timbers.count} batch timbers"
+    CB_TF.debug("#{@batch_timbers.count} batch timbers")
     layout_doc = nil
 
     if with_layout
@@ -954,14 +955,14 @@ module CB_TF
   # debug method
   def CB_TF.test_bounds
     ci = selected_component
-    print("Comp Bounds:  w:"+ci.bounds.width.to_s+"\t d:"+ci.bounds.depth.to_s+"\t h:"+ci.bounds.height.to_s+"\n")
+    CB_TF.debug("Comp Bounds:  w:"+ci.bounds.width.to_s+"\t d:"+ci.bounds.depth.to_s+"\t h:"+ci.bounds.height.to_s)
     dfn = ci.definition
     dfn.entities.grep(Sketchup::Face) do |face|
-      print("face: " + face.to_s+"\n")
+      CB_TF.debug("face: " + face.to_s)
       w = face.bounds.width
       h = face.bounds.height
       d = face.bounds.depth
-      print("w:"+w.to_s + "\th:"+ h.to_s+"\td:"+d.to_s+"\n")
+      CB_TF.debug("w:"+w.to_s + "\th:"+ h.to_s+"\td:"+d.to_s)
     end
   end
 
@@ -1022,7 +1023,7 @@ module CB_TF
   def CB_TF.create_joint
     return nil unless sel=selected_component
     if has_leaks?(sel)
-      puts "create_joint aborted due to leaks"
+      CB_TF.debug("create_joint aborted due to leaks")
       UI.messagebox("The component must be solid (except for the cutting face)")
       return
     end
@@ -1119,7 +1120,7 @@ module CB_TF
     Sketchup.active_model.start_operation("Create Peg", true)
     sel.set_attribute(JAD, "peg", true)
     Sketchup.active_model.commit_operation
-    print "peg made:", sel, "\n"
+    CB_TF.debug("peg made: #{sel}")
   end
 
   def CB_TF.set_dod(sel)

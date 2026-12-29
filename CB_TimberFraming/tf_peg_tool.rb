@@ -218,7 +218,7 @@ module CB_TF
         rescue
           # Error parsing the text
           UI.beep
-          puts "#{text} is not in X,Y format"
+          CB_TF.debug("#{text} is not in X,Y format")
           off1 = nil
     		  off2 = nil
           Sketchup::set_status_text "", SB_VCB_VALUE
@@ -437,7 +437,7 @@ module CB_TF
     				cd.entities.add_circle(ctr, peg_face.normal, 0.5)	
     				create_peg(ctr, cd)
     			else 
-    				print("raytest failed (tenon cheek face is probably reversed)\n")
+    				CB_TF.debug("raytest failed (tenon cheek face is probably reversed)")
     			end
     		end
     		model.commit_operation
