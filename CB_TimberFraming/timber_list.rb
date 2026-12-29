@@ -1,4 +1,4 @@
-Sketchup.require "CB_TimberFraming/timber_list_xlsx"
+Sketchup.require File.join(File.dirname(__FILE__), "timber_list_xlsx")
 
 module CB_TF
   ##########################################################

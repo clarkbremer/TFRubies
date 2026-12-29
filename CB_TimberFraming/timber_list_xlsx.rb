@@ -9,7 +9,7 @@
 #   * asks where to save the file and offers to open it afterwards.
 # Timbers are measured and grouped by CB_TF.collect_timber_lists / TimberList.
 require 'sketchup.rb'
-Sketchup.require "CB_TimberFraming/xlsx_writer"
+Sketchup.require File.join(File.dirname(__FILE__), "xlsx_writer")
 
 module CB_TF
   module TimberListXlsx

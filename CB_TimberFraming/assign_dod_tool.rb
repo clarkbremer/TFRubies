@@ -18,7 +18,8 @@ module CB_TF
 class DoDTool
 
 def getCursorID(filename, hotx, hoty)
-	cursorPath = Sketchup.find_support_file(filename, "Plugins/CB_TimberFraming")
+	cursorPath = File.join(File.dirname(__FILE__), filename)
+	cursorPath = nil unless File.exist?(cursorPath)
 	if cursorPath
 		id = UI.create_cursor(cursorPath, hotx, hoty)
 	else
