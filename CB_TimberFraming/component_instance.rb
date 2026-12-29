@@ -428,7 +428,7 @@ module CB_TF
       return e.start if e.start.position == [0,0,0]
       return e.end if e.end.position == [0,0,0]
     end
-    puts "No vertex at origin"
+    CB_TF.debug("No vertex at origin")
     return nil
   end
 

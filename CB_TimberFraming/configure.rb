@@ -51,7 +51,7 @@ module CB_TF
     html = File.read(File.join(path, "configure.html"))
     dialog.set_html(html % replacements)
     dialog.add_action_callback("tf_save_config") { |action_context, data|
-      puts "saving config data: \n#{data}"
+      CB_TF.debug("saving config data: \n#{data}")
       dialog.close()
 
       Sketchup.write_default("TF", "company_name", data["company_name"])      
@@ -80,7 +80,7 @@ module CB_TF
       Sketchup.write_default("TF", "t3do", data["t3do"])
     }
     dialog.add_action_callback("tf_cancel") { |action_context|
-      puts "User canceled"
+      CB_TF.debug("User canceled")
       dialog.close()
     }
     dialog.show_modal

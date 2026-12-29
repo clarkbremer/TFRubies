@@ -11,7 +11,7 @@ module CB_TF
     return nil, nil unless target
     distance = p.distance(target)
     face = path.last
-    puts "f&d did not find a face" unless face.instance_of?(Sketchup::Face) 
+    CB_TF.debug("f&d did not find a face") unless face.instance_of?(Sketchup::Face)
     return face, distance
   end
 
@@ -27,7 +27,7 @@ module CB_TF
   end
 
   def CB_TF.peg_report
-    puts "Starting Peg Report"
+    CB_TF.debug("Starting Peg Report")
     # for every CI in model
     report = {}
     done = []
@@ -105,7 +105,7 @@ module CB_TF
               length += d
             end
           else
-            puts "** Skipping peg, companion peg not found."
+            CB_TF.debug("** Skipping peg, companion peg not found.")
             next
           end
 
@@ -127,7 +127,7 @@ module CB_TF
     # display the report
     report = report.sort_by{|k,v| k}
     display_peg_report(report, metric)
-    puts "peg report complete"
+    CB_TF.debug("peg report complete")
   end # peg_report
 
   def CB_TF.display_peg_report(report, metric = false)

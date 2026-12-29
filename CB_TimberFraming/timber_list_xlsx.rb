@@ -44,13 +44,13 @@ module CB_TF
         return
       end
       Sketchup.status_text = ''
-      puts "Timber list saved as: #{file}"
+      CB_TF.debug("Timber list saved as: #{file}")
 
       if UI.messagebox("Timber list saved:\n#{file}\n\nOpen it now?", MB_YESNO) == IDYES
         UI.openURL(file_url(file))
       end
     rescue StandardError => e
-      puts "Timber list: #{e.class}: #{e.message}\n#{e.backtrace&.first(8)&.join("\n")}"
+      CB_TF.debug("Timber list: #{e.class}: #{e.message}\n#{e.backtrace&.first(8)&.join("\n")}")
       UI.messagebox("Error creating timber list:\n#{e.message}")
     ensure
       model.definitions.purge_unused if model
