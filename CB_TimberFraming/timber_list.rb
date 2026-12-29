@@ -1,4 +1,4 @@
-require "CB_TimberFraming/timber_list_xlsx.rb"
+Sketchup.require "CB_TimberFraming/timber_list_xlsx"
 
 module CB_TF
   ##########################################################
@@ -184,10 +184,6 @@ module CB_TF
         if tl_file_name
           CB_TF.debug("saving timber list as: #{tl_file_name}")
           CB_TF.debug("Using tally by tag") if tally_by_tag
-          begin
-            File.delete(tl_file_name)
-          rescue
-          end
         else
           return
         end
@@ -431,13 +427,14 @@ module CB_TF
         tl_file.close
       end  # file format case
       CB_TF.debug("Timber list created.")
-      begin
-        rescue
-          CB_TF.debug("Error creating timber list: #{$!.message}")
-          UI.messagebox("Error creating timber list: " + $!.message)
-        ensure
-      end
       model.definitions.purge_unused
+    rescue SystemCallError => e
+      UI.messagebox("Could not write the timber list (is it open in another program?).\nClose it and try again.\n\n" + e.message)
+    rescue StandardError => e
+      warn "TF Extensions: timber list: #{e.full_message(highlight: false)}"
+      UI.messagebox("Error creating timber list: " + e.message)
+    ensure
+      tl_file.close if tl_file && !tl_file.closed?
     end
   end
 

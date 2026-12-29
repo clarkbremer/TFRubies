@@ -408,8 +408,8 @@ module CB_TF
   #    if co.on_face?(face) and face.normal.parallel?(cv)
         begin
           status = joint.glued_to=face
-        rescue
-  #        UI.messagebox $!.message
+        rescue StandardError => e
+          warn "TF Extensions: could not glue #{joint.definition.name} to its timber: #{e.message}"
         end
         if (status)
   #        UI.messagebox status

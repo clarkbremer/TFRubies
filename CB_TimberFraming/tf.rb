@@ -9,17 +9,17 @@
 ##
 ## todo:  Does `extend self` allow me to get rid of all the CB_TF.* ugliness?
 require 'sketchup.rb'
-require "CB_TimberFraming/debug.rb"
-require 'CB_TimberFraming/tf_peg_tool.rb'
-require 'CB_TimberFraming/tf_stretch_tool.rb'
-require 'CB_TimberFraming/assign_dod_tool.rb'
-require "CB_TimberFraming/version.rb"
-require "CB_TimberFraming/component_instance.rb"
-require "CB_TimberFraming/timber_list.rb"
-require "CB_TimberFraming/layout.rb"
+Sketchup.require "CB_TimberFraming/debug"
+Sketchup.require "CB_TimberFraming/tf_peg_tool"
+Sketchup.require "CB_TimberFraming/tf_stretch_tool"
+Sketchup.require "CB_TimberFraming/assign_dod_tool"
+Sketchup.require "CB_TimberFraming/version"
+Sketchup.require "CB_TimberFraming/component_instance"
+Sketchup.require "CB_TimberFraming/timber_list"
+Sketchup.require "CB_TimberFraming/layout"
 require "digest"
-require "CB_TimberFraming/peg_report.rb"
-require "CB_TimberFraming/configure.rb"
+Sketchup.require "CB_TimberFraming/peg_report"
+Sketchup.require "CB_TimberFraming/configure"
 
 # All our stuff goes in this module to avoid namespace collisions with other plugins
 module CB_TF
