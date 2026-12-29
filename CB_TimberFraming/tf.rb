@@ -9,17 +9,17 @@
 ##
 ## todo:  Does `extend self` allow me to get rid of all the CB_TF.* ugliness?
 require 'sketchup.rb'
-Sketchup.require "CB_TimberFraming/debug"
-Sketchup.require "CB_TimberFraming/tf_peg_tool"
-Sketchup.require "CB_TimberFraming/tf_stretch_tool"
-Sketchup.require "CB_TimberFraming/assign_dod_tool"
-Sketchup.require "CB_TimberFraming/version"
-Sketchup.require "CB_TimberFraming/component_instance"
-Sketchup.require "CB_TimberFraming/timber_list"
-Sketchup.require "CB_TimberFraming/layout"
+Sketchup.require File.join(File.dirname(__FILE__), "debug")
+Sketchup.require File.join(File.dirname(__FILE__), "tf_peg_tool")
+Sketchup.require File.join(File.dirname(__FILE__), "tf_stretch_tool")
+Sketchup.require File.join(File.dirname(__FILE__), "assign_dod_tool")
+Sketchup.require File.join(File.dirname(__FILE__), "version")
+Sketchup.require File.join(File.dirname(__FILE__), "component_instance")
+Sketchup.require File.join(File.dirname(__FILE__), "timber_list")
+Sketchup.require File.join(File.dirname(__FILE__), "layout")
 require "digest"
-Sketchup.require "CB_TimberFraming/peg_report"
-Sketchup.require "CB_TimberFraming/configure"
+Sketchup.require File.join(File.dirname(__FILE__), "peg_report")
+Sketchup.require File.join(File.dirname(__FILE__), "configure")
 
 # All our stuff goes in this module to avoid namespace collisions with other plugins
 module CB_TF
