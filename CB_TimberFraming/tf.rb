@@ -91,7 +91,7 @@ module CB_TF
       mpc = tpc.clone
       mpc.transform!(mortise.transformation.inverse) # transfrom from timber space to mortise space
     else
-      printf("project_pegs: raytest failed (probably a tenon not inserted into a timber)\n")
+      CB_TF.debug("project_pegs: raytest failed (probably a tenon not inserted into a timber)")
       tpc = nil
     end
 
