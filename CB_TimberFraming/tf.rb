@@ -62,9 +62,9 @@ module CB_TF
   end
 
   def CB_TF.print_bounds(c)
-    CB_TF.debug("Comp Bounds:  w:"+c.bounds.width.to_s+"\t d:"+c.bounds.depth.to_s+"\t h:"+c.bounds.height.to_s)
+    CB_TF.debug("Comp Bounds:  w:#{c.bounds.width}\t d:#{c.bounds.depth}\t h:#{c.bounds.height}")
     for i in 0..7
-      CB_TF.debug("\t" + c.bounds.corner(i).to_s)
+      CB_TF.debug("\t#{c.bounds.corner(i)}")
     end
   end
 
@@ -184,7 +184,7 @@ module CB_TF
         end
       end
     end
-    CB_TF.debug(peg_count.to_s + " Pegs drawn.")
+    CB_TF.debug("#{peg_count} Pegs drawn.")
     CB_TF.debug("Show Pegs commit_operation")
     model.commit_operation
   end
@@ -733,11 +733,11 @@ module CB_TF
           CB_TF.debug("showing file save dialog.  Drawing name: #{drawing_name}")
           sd_file = UI.savepanel("Save Shop Drawings", shop_drawings_path, drawing_name)  
           if sd_file
-            CB_TF.debug("File name returned from save dialog: "+ sd_file)
+            CB_TF.debug("File name returned from save dialog: #{sd_file}")
             while sd_file.index("\\")
               sd_file["\\"]="/"
             end
-            CB_TF.debug("saving shop drawings as:"+sd_file)
+            CB_TF.debug("saving shop drawings as:#{sd_file}")
             save_status = !overwrites_model?(model, sd_file) && model.save_copy(sd_file)
             unless save_status
               UI.messagebox("Timber Framing: Error saving Shop Drawings.")
@@ -748,7 +748,7 @@ module CB_TF
         end # not batch
       end  #not preview
     rescue
-      CB_TF.debug("Timber Framing: Error creating shop drawings: " + $!.message)
+      CB_TF.debug("Timber Framing: Error creating shop drawings: #{$!.message}")
       UI.messagebox("Timber Framing: Error creating shop drawings: " + $!.message)
     ensure
       # now put everyting back the way we found it!
@@ -955,14 +955,14 @@ module CB_TF
   # debug method
   def CB_TF.test_bounds
     ci = selected_component
-    CB_TF.debug("Comp Bounds:  w:"+ci.bounds.width.to_s+"\t d:"+ci.bounds.depth.to_s+"\t h:"+ci.bounds.height.to_s)
+    CB_TF.debug("Comp Bounds:  w:#{ci.bounds.width}\t d:#{ci.bounds.depth}\t h:#{ci.bounds.height}")
     dfn = ci.definition
     dfn.entities.grep(Sketchup::Face) do |face|
-      CB_TF.debug("face: " + face.to_s)
+      CB_TF.debug("face: #{face}")
       w = face.bounds.width
       h = face.bounds.height
       d = face.bounds.depth
-      CB_TF.debug("w:"+w.to_s + "\th:"+ h.to_s+"\td:"+d.to_s)
+      CB_TF.debug("w:#{w}\th:#{h}\td:#{d}")
     end
   end
 

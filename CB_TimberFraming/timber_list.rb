@@ -253,7 +253,7 @@ module CB_TF
         row+=1
         nl.each do |ct|
           if (ct.count > 1)
-            CB_TF.debug("warning: duplicate named timber:"+ct.name)
+            CB_TF.debug("warning: duplicate named timber:#{ct.name}")
             UI.messagebox("Warning: Duplicate Named Timber: " + ct.name + "\nDimensions will not be correct in list.")
           end
           ct.count.times do
@@ -340,7 +340,7 @@ module CB_TF
         total_bf = 0.0
         nl.each do |ct|
           if (ct.count > 1)
-            CB_TF.debug("warning: duplicate named timber:"+ct.name)
+            CB_TF.debug("warning: duplicate named timber:#{ct.name}")
             UI.messagebox("Warning: Duplicate Named Timber: " + ct.name + "\nDimensions will not be correct in list.")
           end
           ct.count.times do
@@ -433,7 +433,7 @@ module CB_TF
       CB_TF.debug("Timber list created.")
       begin
         rescue
-          CB_TF.debug("Error creating timber list: " + $!.message)
+          CB_TF.debug("Error creating timber list: #{$!.message}")
           UI.messagebox("Error creating timber list: " + $!.message)
         ensure
       end
